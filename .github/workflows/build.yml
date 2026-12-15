@@ -49,7 +49,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           ditto "$RUNNER_TEMP/DeviceDerivedData/Build/Products/Release-iphoneos/hotd0g.app" "$RUNNER_TEMP/ipa/Payload/hotd0g.app"
           cd "$RUNNER_TEMP/ipa"
-          ditto -c -k --sequesterRsrc Payload "$RUNNER_TEMP/hotd0g-unsigned.ipa"
+          ditto -c -k --sequesterRsrc --keepParent Payload "$RUNNER_TEMP/hotd0g-unsigned.ipa"
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
