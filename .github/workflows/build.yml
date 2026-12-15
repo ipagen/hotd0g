@@ -34,3 +34,25 @@ jobs:
           name: hotd0g-simulator
           path: ${{ runner.temp }}/hotd0g-simulator.zip
           if-no-files-found: error
+      - name: Build for iPhone
+        run: >-
+          xcodebuild
+          -project poc/hotd0g.xcodeproj
+          -scheme hotd0g
+          -configuration Release
+          -destination 'generic/platform=iOS'
+          -derivedDataPath "$RUNNER_TEMP/DeviceDerivedData"
+          CODE_SIGNING_ALLOWED=NO
+          build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$RUNNER_TEMP/DeviceDerivedData/Build/Products/Release-iphoneos/hotd0g.app" "$RUNNER_TEMP/ipa/Payload/hotd0g.app"
+          cd "$RUNNER_TEMP/ipa"
+          ditto -c -k --sequesterRsrc Payload "$RUNNER_TEMP/hotd0g-unsigned.ipa"
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: hotd0g-unsigned-iphoneos
+          path: ${{ runner.temp }}/hotd0g-unsigned.ipa
+          if-no-files-found: error
